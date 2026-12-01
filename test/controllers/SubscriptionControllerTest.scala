@@ -150,7 +150,7 @@ class SubscriptionControllerTest extends BaseSpec with AnyWordSpecLike {
         status(result) shouldBe NOT_FOUND
       }
 
-      "for 422 with HIP code 007, return BAD_REQUEST" in {
+      "for 422 with HIP code 007, return CONFLICT" in {
         val error007 =
           """{
             |  "errors": {
@@ -165,7 +165,7 @@ class SubscriptionControllerTest extends BaseSpec with AnyWordSpecLike {
           .thenReturn(Future.successful(HttpResponse(UNPROCESSABLE_ENTITY, error007, Map.empty[String, Seq[String]])))
 
         val result = TestSubscriptionController.subscribe().apply(FakeRequest().withJsonBody(api4FrontendLTDJson))
-        status(result) shouldBe BAD_REQUEST
+        status(result) shouldBe CONFLICT
       }
 
       "for 422 with HIP code 999, return INTERNAL_SERVER_ERROR" in {

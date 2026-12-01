@@ -99,11 +99,17 @@ class SubscriptionController @Inject()(val auditConnector: AuditConnector,
                 audit(transactionName = auditSubscribeTxName, detail = auditMap ++ Map("FailureReason" -> "UNPROCESSABLE_ENTITY, Not Found"), eventType = eventTypeFailure)
                 NotFound(registerData.body)
 
-              case Some("003") | Some("004") | Some("007") =>
+              case Some("003") |  Some("004") =>
                 metrics.incrementFailedCounter(ApiType.API4Subscribe)
                 warn(s"[$auditAPI4TxName - $safeId ] - Bad Request: ${registerData.body}")
                 audit(transactionName = auditSubscribeTxName, detail = auditMap ++ Map("FailureReason" -> "UNPROCESSABLE_ENTITY, Bad Request", "EtmpJson" -> convertedEtmpJson.toString()), eventType = eventTypeFailure)
                 BadRequest(registerData.body)
+
+              case Some("007") =>
+                metrics.incrementFailedCounter(ApiType.API4Subscribe)
+                warn(s"[$auditAPI4TxName - $safeId ] - Conflict: ${registerData.body}")
+                audit(transactionName = auditSubscribeTxName, detail = auditMap ++ Map("FailureReason" -> s"UNPROCESSABLE_ENTITY, Conflict", "EtmpJson" -> convertedEtmpJson.toString()), eventType = eventTypeFailure)
+                Conflict(registerData.body)
 
               case Some("999") =>
                 metrics.incrementFailedCounter(ApiType.API4Subscribe)
