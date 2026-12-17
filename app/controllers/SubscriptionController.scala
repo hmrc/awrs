@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 HM Revenue & Customs
+ * Copyright 2026 HM Revenue & Customs
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -57,7 +57,7 @@ class SubscriptionController @Inject()(val auditConnector: AuditConnector,
     subscriptionService.subscribe(convertedEtmpJson, safeId, utr, businessType, postcode).flatMap {
       registerData => registerData.status match {
         case OK | CREATED =>
-          warn(s"[$auditAPI4TxName - $userOrBusinessName, $legalEntityType ] - API4 Response from DES/GG  ## " + registerData.status)
+          warn(s"[$auditAPI4TxName - $userOrBusinessName, $legalEntityType ] - API4 Subscribe Response ## " + registerData.status)
           val successfulSubscriptionResponse = registerData.json.as[SuccessfulSubscriptionResponse]
           metrics.incrementSuccessCounter(ApiType.API4Subscribe)
           audit(transactionName = auditSubscribeTxName, detail = auditMap ++ Map("AWRS Reference No" -> successfulSubscriptionResponse.awrsRegistrationNumber), eventType = eventTypeSuccess)
@@ -70,7 +70,7 @@ class SubscriptionController @Inject()(val auditConnector: AuditConnector,
         case BAD_REQUEST =>
           regimeService.checkETMPApi(businesssCustomerDetails, businessType) map {
             case Some(etmpRegistrationDetails) =>
-              warn(s"[$auditAPI4TxName - $userOrBusinessName, $legalEntityType ] Self Heal - API4 Response from DES/GG  ## " + registerData.status)
+              warn(s"[$auditAPI4TxName - $userOrBusinessName, $legalEntityType ] Self Heal - API4 Subscribe Response ## " + registerData.status)
               val responseJson = Json.obj("regimeRefNumber" -> etmpRegistrationDetails.regimeRefNumber)
               Accepted(responseJson)
             case _ =>
@@ -158,7 +158,7 @@ class SubscriptionController @Inject()(val auditConnector: AuditConnector,
               NotFound(updatedData.body)
             case BAD_REQUEST =>
               metrics.incrementFailedCounter(ApiType.API6UpdateSubscription)
-              warn(s"[$auditAPI6TxName - $awrsRefNo ] - Bad Request \n API6 Request Json to DES ## ")
+              warn(s"[$auditAPI6TxName - $awrsRefNo ] - Bad Request \n API6 Update Subscription Request Json ## ")
               val failureReason: String = if (updatedData.body.contains("Reason")) (updatedData.json \ "Reason").as[String] else "Bad Request"
               audit(transactionName = auditUpdateSubscriptionTxName, detail = auditMap ++ Map("FailureReason" -> failureReason, "EtmpJson" -> convertedEtmpJson.toString()), eventType = eventTypeFailure)
               BadRequest(updatedData.body)
@@ -216,7 +216,7 @@ class SubscriptionController @Inject()(val auditConnector: AuditConnector,
           result.status match {
             case OK =>
               metrics.incrementSuccessCounter(ApiType.API5LookupSubscription)
-              warn(s"[$auditAPI5TxName - $awrsRef ] - Successful return of API5 Response")
+              warn(s"[$auditAPI5TxName - $awrsRef ] - Successful return of API5 Subscription Display Response")
               debug(s"${result.json}")
               val convertedJson = result.json.as[AWRSFEModel](AWRSFEModel.etmpReader)
               Ok(Json.toJson(convertedJson))
@@ -226,8 +226,8 @@ class SubscriptionController @Inject()(val auditConnector: AuditConnector,
               NotFound(result.body)
             case BAD_REQUEST =>
               metrics.incrementFailedCounter(ApiType.API5LookupSubscription)
-              audit(auditAPI5TxName, Map("awrsRef" -> awrsRef, "DES-Response" -> result.body), eventTypeBadRequest)
-              warn(s"[$auditAPI5TxName  - $awrsRef ] - Bad Request \n API5 Response from DES ##")
+              audit(auditAPI5TxName, Map("awrsRef" -> awrsRef, "HIP-Response" -> result.body), eventTypeBadRequest)
+              warn(s"[$auditAPI5TxName  - $awrsRef ] - Bad Request \n API5 Subscription Display Response ##")
               BadRequest(result.body)
             case SERVICE_UNAVAILABLE =>
               metrics.incrementFailedCounter(ApiType.API5LookupSubscription)
@@ -246,7 +246,7 @@ class SubscriptionController @Inject()(val auditConnector: AuditConnector,
 
                 case Some("003") | Some("005") | Some("006") =>
                   metrics.incrementFailedCounter(ApiType.API5LookupSubscription)
-                  warn(s"[$auditAPI5TxName - $awrsRef ] - Bad Request: ${result.body}")
+                  warn(s"[$auditAPI5TxName - $awrsRef ] - Bad Request for Subscription Display API request: ${result.body}")
                   BadRequest(result.body)
 
                 case Some("999") =>
@@ -276,7 +276,7 @@ class SubscriptionController @Inject()(val auditConnector: AuditConnector,
           result.status match {
             case OK =>
               metrics.incrementSuccessCounter(ApiType.API9UpdateSubscription)
-              warn(s"[$auditAPI9TxName - $awrsRef ] - Successful return of data \n ## API9 Response from DES  ## " + result.json)
+              warn(s"[$auditAPI9TxName - $awrsRef ] - Successful return of data \n ## API9 Update Subscription Response ## " + result.json)
               val convertedJson = result.json.as[SubscriptionStatusType](SubscriptionStatusType.reader)
               Ok(Json.toJson(convertedJson))
             case NOT_FOUND =>
