@@ -24,9 +24,9 @@ object AppDependencies {
   private val jsonSchemaValidatorVersion = "2.2.14"
   private val json4sNativeVersion = "4.0.7"
   private val mockitoScalatestVersion = "2.2.3"
-  private val microserviceBootstrapVersion = "10.8.0"
-  private val jsoupVersion = "1.23.2"
-  private val jacksonModuleVersion = "2.22.4"
+  private val microserviceBootstrapVersion = "10.10.0"
+  private val jsoupVersion = "1.24.1"
+  private val jacksonModuleVersion = "2.23.1"
 
   val compile: Seq[ModuleID] = Seq(
     ws,
